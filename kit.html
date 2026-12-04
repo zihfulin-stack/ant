@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head><meta charset="utf-8"><title>物件套件總覽</title>
+<style>body{margin:0;background:#3b3346}canvas{display:block;width:100%;max-width:960px;margin:8px auto}</style></head>
+<body>
+<script src="themes.js"></script>
+<script src="enemies.js"></script>
+<script src="themes2.js"></script>
+<script>
+// 每個主題一張：背景、地面、平台、機關方塊、牆、裝飾物
+for (const T of Object.values(THEMES)) {
+  const cv = document.body.appendChild(document.createElement('canvas'));
+  cv.width = 960; cv.height = 540;
+  const c = cv.getContext('2d');
+  T.background(c, 0, 0);
+  TILES.ground(c, T, 20, 440, 920, 90);
+  TILES[T.platform](c, T, 40, 280, 160);
+  ['weight', 'car', 'ball'].forEach((by, i) => TILES.block(c, T, { x: 250 + i * 90, y: 250, w: 60, h: 60, by }));
+  TILES.wall(c, T, { x: 540, y: 190, w: 36, h: 130 });
+  [...new Set(T.props)].forEach((n, i) => { c.save(); c.translate(90 + i * 150, 442); PROPS[n](c); c.restore(); });
+  c.fillStyle = '#fffaeb'; c.fillRect(20, 20, 220, 44);
+  c.fillStyle = INK; c.font = 'bold 26px "Microsoft JhengHei"'; c.fillText(T.name, 36, 51);
+}
+</script>
+</body>
+</html>
