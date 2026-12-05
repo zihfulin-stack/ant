@@ -8,6 +8,7 @@
   css.textContent = `
     body.touch{overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
     body.touch p{display:none}
+    html:has(body.touch),body.touch,body.touch *{touch-action:none}
     body.touch canvas{width:min(100vw,calc(100vh * 16 / 9));width:min(100vw,calc(100dvh * 16 / 9));margin:0 auto;touch-action:none}
     #pad,#rotate{display:none}
     body.touch #pad{display:block}
@@ -99,6 +100,18 @@
   addEventListener('pointercancel', lift);
   addEventListener('contextmenu', e => { if (enabled) e.preventDefault(); });
   addEventListener('touchend', unlockSound);   // iOS 要在手指放開時才能開聲音
+
+  // 擋掉連點放大與雙指縮放 (iPad 的 Safari 會忽略 viewport 的禁止縮放設定)
+  const block = e => { if (enabled && e.cancelable) e.preventDefault(); };
+  for (const type of ['dblclick', 'gesturestart', 'gesturechange', 'touchmove'])
+    document.addEventListener(type, block, { passive: false });
+  for (const type of ['touchstart', 'touchend'])   // 只擋遊戲按鈕，選關卡片仍可點
+    pad.addEventListener(type, block, { passive: false });
+  let lastTap = 0;
+  document.addEventListener('touchend', e => {      // 按鈕以外的地方快速連點
+    if (e.timeStamp - lastTap < 350) block(e);
+    lastTap = e.timeStamp;
+  }, { passive: false });
 
   function enable() {
     enabled = true;
